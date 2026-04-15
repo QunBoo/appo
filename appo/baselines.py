@@ -43,11 +43,20 @@ def heft(tasks: np.ndarray, env: TaskOffloadEnv):
 
 def round_robin(tasks: np.ndarray, env: TaskOffloadEnv):
     """
-    Round Robin 基线：偶数索引卸载，奇数索引本地。
+    Round Robin 改进基线：奇偶交替，但当默认策略成本超过另一策略 3 倍时翻转。
     tasks: (N, 4) 状态矩阵
     返回: (actions, total_cost)
     """
+    cost_loc, cost_off = env.get_individual_costs()
     N = tasks.shape[0]
-    actions = [n % 2 for n in range(N)]
+    actions = []
+    for n in range(N):
+        base = n % 2  # 0=本地（偶数），1=卸载（奇数）
+        if base == 0 and cost_loc[n] > cost_off[n] * 3:
+            actions.append(1)   # 本地成本远高于卸载，翻转为卸载
+        elif base == 1 and cost_off[n] > cost_loc[n] * 3:
+            actions.append(0)   # 卸载成本远高于本地，翻转为本地
+        else:
+            actions.append(base)
     total_cost = env.compute_total_cost(actions)
     return actions, total_cost
