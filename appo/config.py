@@ -20,17 +20,17 @@ class Config:
     hidden_dim: int = 256
     critic_hidden: int = 128
 
-    # 成本权重
-    alpha: float = 0.5
-    beta: float = 0.5
+    # 成本权重（更重视时延）
+    alpha: float = 0.6          # 时延权重 ← 原 0.5
+    beta: float = 0.4           # 能耗权重 ← 原 0.5
 
-    # 物理参数
-    P_t: float = 2.0           # UAV 发射功率 (W)
-    P_local: float = 1.0       # 本地计算功率 (W)
-    d: float = 550e3           # 卫星距离 (m)
-    f_carrier: float = 26.5e9  # 载波频率 (Hz)
-    B: float = 100e6           # 信道带宽 (Hz)
-    c: float = 3e8             # 光速 (m/s)
-    N0: float = 1e-20          # 噪声功率谱密度 (W/Hz)
-    f_mec: float = 10e9        # S-MEC 计算频率 (cycles/s)
-    f_local: float = 1e9       # 本地计算频率 (cycles/s)
+    # 物理参数（已调整以使本地/卸载决策空间有意义）
+    P_t: float = 0.5            # UAV 发射功率 (W)  ← 原 2.0
+    P_local: float = 1.0        # 本地计算功率 (W)
+    d: float = 550e3            # 卫星距离 (m)
+    f_carrier: float = 26.5e9   # 载波频率 (Hz)
+    B: float = 10e6             # 信道带宽 (Hz)       ← 原 100e6
+    c: float = 3e8              # 光速 (m/s)
+    N0: float = 1e-18           # 噪声功率谱密度 (W/Hz) ← 原 1e-20
+    f_mec: float = 5e9          # S-MEC 计算频率 (cycles/s) ← 原 10e9
+    f_local: float = 2e9        # 本地计算频率 (cycles/s)  ← 原 1e9
