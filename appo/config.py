@@ -6,19 +6,19 @@ class Config:
     # 任务与训练
     N: int = 20              # 任务数
     batch_size: int = 32
-    K: int = 500             # 总迭代数
-    lr: float = 1e-4
+    K: int = 2000            # 总迭代数 ← 原 500（注意力GRU需更多轮次收敛）
+    lr: float = 3e-4         # ← 原 1e-4
     gamma: float = 0.99
     gae_lambda: float = 0.95
     clip_eps: float = 0.2
-    ppo_epochs: int = 10
+    ppo_epochs: int = 5      # ← 原 10（批量小，减少防过拟合）
     log_interval: int = 10
 
     # 网络结构
     input_dim: int = 4
-    embed_dim: int = 256
-    hidden_dim: int = 256
-    critic_hidden: int = 128
+    embed_dim: int = 128     # ← 原 256（N=20任务，256过大）
+    hidden_dim: int = 128    # ← 原 256
+    critic_hidden: int = 256 # ← 原 128（输入80维，128欠拟合）
 
     # 成本权重（更重视时延）
     alpha: float = 0.6          # 时延权重 ← 原 0.5

@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python -c ':*)"
+      "Bash(python -c ':*)",
+      "Bash(python verify_costs.py)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/config.py'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/config.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/train.py'\\).read\\(\\)\\); print\\('train.py syntax OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/train.py', encoding='utf-8'\\).read\\(\\)\\); print\\('train.py syntax OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/train.py'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/train.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('appo/config.py'\\).read\\(\\)\\); print\\('config.py syntax OK'\\)\")"
     ]
   }
 }
