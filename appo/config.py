@@ -29,7 +29,7 @@ class Config:
     P_local: float = 1.0        # 本地计算功率 (W)
     d: float = 550e3            # 卫星距离 (m)
     f_carrier: float = 26.5e9   # 载波频率 (Hz)
-    B: float = 10e6             # 信道带宽 (Hz)       ← 原 100e6
+    B: float = 1e7              # 信道带宽 (Hz)       ← 原 1e8
     c: float = 3e8              # 光速 (m/s)
     N0: float = 1e-18           # 噪声功率谱密度 (W/Hz) ← 原 1e-20
     f_mec: float = 5e9          # S-MEC 计算频率 (cycles/s) ← 原 10e9
