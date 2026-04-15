@@ -56,38 +56,42 @@ def train():
     print("\n训练完成！")
 
     # ------------------------------------------------------------------ #
-    # 基线对比（固定一个场景评测）
+    # 基线对比（多场景均值评测）
     # ------------------------------------------------------------------ #
     print("\n" + "=" * 60)
-    print("基线对比（单场景）")
+    print("基线对比（50 场景均值）")
     print("=" * 60)
 
-    state = env.reset()
-    tasks = state
-    state_tensor = torch.FloatTensor(state).unsqueeze(0)
+    n_eval = 50
+    result_lists = {name: [] for name in ["Greedy", "HEFT", "RoundRobin", "A-PPO"]}
 
-    results = {}
-
-    for name, fn in [("Greedy", greedy), ("HEFT", heft), ("RoundRobin", round_robin)]:
-        _, cost = fn(tasks, env)
-        results[name] = cost
-        print(f"{name:12s}: cost = {cost:.6f}")
-
-    # A-PPO 推断
     agent.actor.eval()
-    with torch.no_grad():
-        appo_actions, _ = agent.actor(state_tensor)
-    appo_actions_np = appo_actions[0].cpu().numpy()
-    reward_appo, _, _ = env.step(appo_actions_np)
-    appo_cost = -reward_appo
-    results["A-PPO"] = appo_cost
-    print(f"{'A-PPO':12s}: cost = {appo_cost:.6f}")
+    for _ in range(n_eval):
+        state = env.reset()
+        tasks = state
+        state_tensor = torch.FloatTensor(state).unsqueeze(0)
 
-    print("\n--- 相对 Greedy 的成本改善 ---")
-    greedy_cost = results["Greedy"]
-    for name, cost in results.items():
+        for name, fn in [("Greedy", greedy), ("HEFT", heft), ("RoundRobin", round_robin)]:
+            _, cost = fn(tasks, env)
+            result_lists[name].append(cost)
+
+        with torch.no_grad():
+            appo_actions, _ = agent.actor(state_tensor)
+        appo_actions_np = appo_actions[0].cpu().numpy()
+        reward_appo, _, _ = env.step(appo_actions_np)
+        result_lists["A-PPO"].append(-reward_appo)
+
+    print(f"\n{'算法':12s} {'均值':>12s} {'标准差':>10s}")
+    print("-" * 38)
+    for name, costs in result_lists.items():
+        arr = np.array(costs)
+        print(f"{name:12s}  {arr.mean():10.6f}  {arr.std():8.6f}")
+
+    print("\n--- 相对 Greedy 的成本改善（均值） ---")
+    greedy_mean = np.mean(result_lists["Greedy"])
+    for name, costs in result_lists.items():
         if name != "Greedy":
-            improve = (greedy_cost - cost) / greedy_cost * 100
+            improve = (greedy_mean - np.mean(costs)) / greedy_mean * 100
             print(f"  {name:12s}: {improve:+.2f}%")
 
     return reward_history
