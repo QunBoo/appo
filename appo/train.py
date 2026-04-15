@@ -68,11 +68,10 @@ def train():
     agent.actor.eval()
     for _ in range(n_eval):
         state = env.reset()
-        tasks = state
         state_tensor = torch.FloatTensor(state).unsqueeze(0)
 
         for name, fn in [("Greedy", greedy), ("HEFT", heft), ("RoundRobin", round_robin)]:
-            _, cost = fn(tasks, env)
+            _, cost = fn(state, env)
             result_lists[name].append(cost)
 
         with torch.no_grad():
