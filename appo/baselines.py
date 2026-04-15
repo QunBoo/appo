@@ -18,19 +18,24 @@ def greedy(tasks: np.ndarray, env: TaskOffloadEnv):
 
 def heft(tasks: np.ndarray, env: TaskOffloadEnv):
     """
-    HEFT 简化基线：按优先级（由状态第3列表示）降序，
-    前 N//2 高优先级任务卸载，其余本地。
+    HEFT 改进基线：按优先级降序调度，
+    逐任务比较实际成本后决策，同时限制最多卸载 N//2 个任务（带宽约束）。
     tasks: (N, 4) 状态矩阵
     返回: (actions, total_cost)
     """
+    cost_loc, cost_off = env.get_individual_costs()
     N = tasks.shape[0]
-    # 状态第 2 列是归一化后的优先级（见 env.reset()）
     priority_scores = tasks[:, 2]
-    priority_order = np.argsort(-priority_scores)   # 降序索引
+    priority_order = np.argsort(-priority_scores)  # 优先级降序
 
     actions = [0] * N
-    for i in priority_order[:N // 2]:
-        actions[i] = 1
+    offload_count = 0
+    max_offload = N // 2  # 带宽约束：最多卸载一半
+
+    for idx in priority_order:
+        if cost_off[idx] < cost_loc[idx] and offload_count < max_offload:
+            actions[idx] = 1
+            offload_count += 1
 
     total_cost = env.compute_total_cost(actions)
     return actions, total_cost
